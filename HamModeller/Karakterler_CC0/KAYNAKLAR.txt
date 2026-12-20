@@ -1,0 +1,8 @@
+Yunan_Spartali_Asil       https://opengameart.org/content/achilles-spartan-greek-warrior   CC0
+Roma_Gladyator_Paketi     https://opengameart.org/content/gladiator-pack                   CC0
+Quaternius_RPG_Karakterler https://opengameart.org/content/lowpoly-rpg-characters          CC0 (Quaternius)
+Quaternius_Sovalye        https://opengameart.org/content/lowpoly-animated-knight          CC0 (Quaternius)
+Dusman_Iskelet_Haydut     https://opengameart.org/content/skeleton-outlaw-3d-character     CC0
+
+Bakıp eklemediklerim (neden): Kenney Animated Characters (CC0 ama modern kıyafet), modular-rpg-characters (.7z 16 MB, içine bakmadım),
+peasant-0 / bartender gibi karışık lisanslılar (CC-BY-SA içeriyor, public repoya sorun çıkarır).
