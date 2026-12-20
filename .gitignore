@@ -60,3 +60,8 @@ desktop.ini
 .env
 *.pem
 *.key
+
+# graphify önbelleği ve yerel ara dosyalar
+/graphify-out/cache/
+/graphify-out/.graphify_*
+/graphify-out/cost.json
