@@ -1,0 +1,62 @@
+# Unity tarafından üretilen klasörler (her makinede yeniden oluşur)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Bizim araçların ürettiği önizleme ve test çıktıları
+/Onizleme/
+/yedek/
+
+# IDE ve çözüm dosyaları
+.vs/
+.vscode/
+.idea/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Unity çökme ve derleme artıkları
+sysinfo.txt
+crashlytics-buildid.txt
+*.apk
+*.aab
+*.unitypackage
+/[Aa]ssets/[Ss]treamingAssets/aa*
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+ExportedObj/
+
+# Blender yedekleri
+*.blend1
+*.blend2
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Gizli bilgiler asla repoya girmesin
+.env
+*.pem
+*.key
