@@ -5,7 +5,8 @@
 //   Hareket      : WASD / Ok tuşları / Sol analog
 //   Koş          : Sol Shift / Sağ tetik (RT, R2)
 //   Saldırı      : Sol tık / J / Sol yüz tuşu (X, Kare)
-//   Kaçınma      : Boşluk / Sağ yüz tuşu (B, Daire)
+//   Zıpla        : Boşluk / Alt yüz tuşu (A, Çarpı; yakında etkileşilecek bir şey yoksa)
+//   Kaçınma      : Sol Ctrl / C / Sağ yüz tuşu (B, Daire)
 //   Element gücü : Sağ tık / Q / Üst yüz tuşu (Y, Üçgen)
 //   Sonraki element: Tab / Sağ omuz (RB, R1)
 //   Etkileşim    : E / Alt yüz tuşu (A, Çarpı)
@@ -28,6 +29,7 @@ namespace GameCore
         private InputAction runAction;
         private InputAction attackAction;
         private InputAction dodgeAction;
+        private InputAction jumpAction;
         private InputAction abilityAction;
         private InputAction nextElementAction;
         private InputAction interactAction;
@@ -39,6 +41,8 @@ namespace GameCore
         public bool RunHeld => runAction != null && runAction.IsPressed();
         public bool AttackPressed => Pressed(attackAction);
         public bool DodgePressed => Pressed(dodgeAction);
+        public bool JumpPressed => Pressed(jumpAction);
+        public bool JumpHeld => jumpAction != null && jumpAction.IsPressed();
         public bool AbilityPressed => Pressed(abilityAction);
         public bool NextElementPressed => Pressed(nextElementAction);
         public bool InteractPressed => Pressed(interactAction);
@@ -106,7 +110,8 @@ namespace GameCore
 
             runAction = Button("Run", "<Keyboard>/leftShift", "<Gamepad>/rightTrigger");
             attackAction = Button("Attack", "<Mouse>/leftButton", "<Keyboard>/j", "<Gamepad>/buttonWest");
-            dodgeAction = Button("Dodge", "<Keyboard>/space", "<Gamepad>/buttonEast");
+            dodgeAction = Button("Dodge", "<Keyboard>/leftCtrl", "<Keyboard>/c", "<Gamepad>/buttonEast");
+            jumpAction = Button("Jump", "<Keyboard>/space", "<Gamepad>/buttonSouth");
             abilityAction = Button("Ability", "<Mouse>/rightButton", "<Keyboard>/q", "<Gamepad>/buttonNorth");
             nextElementAction = Button("NextElement", "<Keyboard>/tab", "<Gamepad>/rightShoulder");
             interactAction = Button("Interact", "<Keyboard>/e", "<Gamepad>/buttonSouth");
@@ -115,7 +120,7 @@ namespace GameCore
 
             allActions = new[]
             {
-                moveAction, runAction, attackAction, dodgeAction, abilityAction,
+                moveAction, runAction, attackAction, dodgeAction, jumpAction, abilityAction,
                 nextElementAction, interactAction, submitAction, pauseAction
             };
         }

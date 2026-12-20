@@ -1527,36 +1527,48 @@ public static partial class KurulumAraci
 
         InsanAnimator anim = KarakterAraci.ModelEkle(player, "Lykiay_Genc", false);
         // kılıç (Bölüm 1'de yalnızca yangın gecesi kuşanır)
-        GameObject kilic = Esya("Kilic_Xiphos", player.transform, konum, 0f, 1.1f, false);
-        if (kilic != null)
-        {
-            kilic.name = "Kilic";
-            GameObject uc = new GameObject("KilicUcu");
-            uc.transform.SetParent(kilic.transform, false);
-            uc.transform.localPosition = new Vector3(0f, 0f, 0.6f);
-            TrailRenderer iz = uc.AddComponent<TrailRenderer>();
-            iz.time = 0.14f;
-            iz.minVertexDistance = 0.03f;
-            iz.widthMultiplier = 0.28f;
-            iz.widthCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
-            Gradient g = new Gradient();
-            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.6f, 0.25f), 1f) },
-                new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
-            iz.colorGradient = g;
-            iz.sharedMaterial = c.kit.trail;
-            iz.shadowCastingMode = ShadowCastingMode.Off;
-            iz.receiveShadows = false;
-            iz.alignment = LineAlignment.View;
-            iz.emitting = false;
-            SetRef(anim, "kilic", kilic.transform);
-            SetRef(anim, "kilicIzi", iz);
-            kilic.SetActive(false);
-        }
+        KilicTak(player, anim, c.kit.trail, false);
         SetBool(anim, "silahli", false);
+        TozEkle(player, c.duman);
         HitFlash flash = player.AddComponent<HitFlash>();
         SetRef(flash, "flashMaterial", c.kit.flash);
         RenderersBagla(flash, player);
         return player;
+    }
+
+    /// <summary>Oyuncunun eline Kilic_Xiphos modelini ve savuruş izini takar.</summary>
+    private static void KilicTak(GameObject player, InsanAnimator anim, Material izMalzemesi, bool aktif)
+    {
+        GameObject kilic = Esya("Kilic_Xiphos", player.transform, player.transform.position, 0f, 1.1f, false);
+        if (kilic == null) return;
+        kilic.name = "Kilic";
+        GameObject uc = new GameObject("KilicUcu");
+        uc.transform.SetParent(kilic.transform, false);
+        uc.transform.localPosition = new Vector3(0f, 0f, 0.6f);
+        TrailRenderer iz = uc.AddComponent<TrailRenderer>();
+        iz.time = 0.14f;
+        iz.minVertexDistance = 0.03f;
+        iz.widthMultiplier = 0.28f;
+        iz.widthCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
+        Gradient g = new Gradient();
+        g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.6f, 0.25f), 1f) },
+            new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+        iz.colorGradient = g;
+        iz.sharedMaterial = izMalzemesi;
+        iz.shadowCastingMode = ShadowCastingMode.Off;
+        iz.receiveShadows = false;
+        iz.alignment = LineAlignment.View;
+        iz.emitting = false;
+        SetRef(anim, "kilic", kilic.transform);
+        SetRef(anim, "kilicIzi", iz);
+        kilic.SetActive(aktif);
+    }
+
+    /// <summary>Adım/zıplama/iniş tozu ve sesleri (InsanAnimator'dan SONRA eklenmeli).</summary>
+    private static void TozEkle(GameObject karakter, Material malzeme)
+    {
+        HareketTozu toz = karakter.AddComponent<HareketTozu>();
+        SetRef(toz, "tozMalzemesi", malzeme);
     }
 
     private static void RenderersBagla(HitFlash flash, GameObject kok)

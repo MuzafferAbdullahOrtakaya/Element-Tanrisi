@@ -119,6 +119,9 @@ namespace GameCore
         private Transform lookTarget;
         private Vector3? lookPoint;
         private float lastStepPhase;
+        private float air;          // 0 yerde, 1 tam havada (yumuşatılmış)
+        private float landTimer;    // iniş çömelmesi
+        private float landPower;
 
         // ------------------------------------------------------------ dış arayüz
 
@@ -233,7 +236,11 @@ namespace GameCore
         private void OnEnable()
         {
             if (melee != null) melee.Swung += OnSwung;
-            if (motor != null) motor.Dodged += OnDodged;
+            if (motor != null)
+            {
+                motor.Dodged += OnDodged;
+                motor.Landed += OnLanded;
+            }
             if (powers != null) powers.Used += OnCast;
             if (enemy != null)
             {
@@ -250,7 +257,11 @@ namespace GameCore
         private void OnDisable()
         {
             if (melee != null) melee.Swung -= OnSwung;
-            if (motor != null) motor.Dodged -= OnDodged;
+            if (motor != null)
+            {
+                motor.Dodged -= OnDodged;
+                motor.Landed -= OnLanded;
+            }
             if (powers != null) powers.Used -= OnCast;
             if (enemy != null)
             {
@@ -266,6 +277,11 @@ namespace GameCore
 
         private void OnSwung(int index, float duration) { StartAct(Act.Swing, duration); swingIndex = index; combatTimer = 3f; }
         private void OnDodged() { StartAct(Act.Dodge, 0.35f); }
+        private void OnLanded(float impact)
+        {
+            landPower = Mathf.Clamp01(impact / 9f);
+            landTimer = Mathf.Lerp(0.16f, 0.34f, landPower);
+        }
         private void OnCast(ElementType e) { StartAct(Act.Cast, 0.5f); }
         private void OnWindUp(float duration) { StartAct(Act.WindUp, Mathf.Max(0.05f, duration)); combatTimer = 3f; }
         private void OnStruck() { StartAct(Act.Strike, 0.42f); }
@@ -515,6 +531,7 @@ namespace GameCore
             speed = Mathf.Lerp(speed, rawSpeed, 1f - Mathf.Exp(-10f * dt));
 
             PoseFrame f = BasePose(dt);
+            ApplyAir(ref f, dt);
             ApplyActs(ref f, dt);
             ApplyStoryPose(ref f);
             if (dead) DeathPose(ref f);
@@ -631,7 +648,8 @@ namespace GameCore
             float move01 = dodging ? 0f : Mathf.Clamp01(speed / Mathf.Max(walkSpeed, 0.01f));
             float run01 = dodging ? 0f : Mathf.Clamp01((speed - walkSpeed) / Mathf.Max(runSpeed - walkSpeed, 0.01f));
             float stride = Mathf.Lerp(1.45f, 2.5f, run01);
-            if (!dodging && speed > 0.05f)
+            bool havada = motor != null && motor.IsAirborne;
+            if (!dodging && !havada && speed > 0.05f)
             {
                 phase = Mathf.Repeat(phase + speed / stride * Mathf.PI * 2f * dt, Mathf.PI * 2f);
                 // adım olayı: topuk yere değer
@@ -723,6 +741,58 @@ namespace GameCore
                 }
             }
             return f;
+        }
+
+        // ------------------------------------------------------------ zıplama ve iniş
+
+        private void ApplyAir(ref PoseFrame f, float dt)
+        {
+            bool airborne = motor != null && motor.IsAirborne && !dead;
+            air = Mathf.MoveTowards(air, airborne ? 1f : 0f, dt * (airborne ? 9f : 14f));
+            if (air > 0.001f)
+            {
+                float vy = motor != null ? motor.VerticalVelocity : 0f;
+                float rise = Mathf.Clamp01(vy / 4f);          // yükselirken toplanır
+                float fall = Mathf.Clamp01(-vy / 6f);         // düşerken bacaklar inişe hazırlanır
+                float w = air;
+                // bacaklar: yükselişte bir diz önde (toplanma), düşüşte ikisi de aşağı uzanır
+                f.hipL = Mathf.Lerp(f.hipL, 38f * rise + 14f * fall, w);
+                f.hipR = Mathf.Lerp(f.hipR, -6f * rise + 20f * fall, w);
+                f.kneeL = Mathf.Lerp(f.kneeL, 75f * rise + 22f * fall + 15f, w);
+                f.kneeR = Mathf.Lerp(f.kneeR, 40f * rise + 28f * fall + 12f, w);
+                f.footL = Mathf.Lerp(f.footL, -18f * rise, w);
+                f.footR = Mathf.Lerp(f.footR, -10f, w);
+                f.legOutL += 4f * w;
+                f.legOutR += 4f * w;
+                // kollar denge için açılır ve kalkar
+                Arm upL = new Arm(25f + 30f * rise, 35f + 25f * fall, 35f, 0.4f, new Vector3(0.3f, 0.6f, 1f));
+                Arm upR = new Arm(15f + 25f * rise, 35f + 25f * fall, 40f, 0.4f, new Vector3(-0.3f, 0.6f, 1f));
+                f.armL = Blend(f.armL, upL, w * 0.85f);
+                f.armR = Blend(f.armR, upR, w * (silahli ? 0.4f : 0.85f));
+                f.spinePitch += (8f * rise - 4f * fall) * w;
+                f.headPitch += 4f * fall * w;
+                f.pelvisOffset.y += 0.05f * rise * w;
+            }
+
+            if (landTimer > 0f)
+            {
+                landTimer -= dt;
+                float total = Mathf.Lerp(0.16f, 0.34f, landPower);
+                float t = 1f - Mathf.Clamp01(landTimer / total);
+                float u = Mathf.Sin(t * Mathf.PI) * Mathf.Lerp(0.45f, 1f, landPower); // hızlı çök, yumuşak kalk
+                f.pelvisOffset.y -= 0.16f * u;
+                f.hipL += 32f * u;
+                f.hipR += 32f * u;
+                f.kneeL += 62f * u;
+                f.kneeR += 62f * u;
+                f.footL -= 24f * u;
+                f.footR -= 24f * u;
+                f.spinePitch += 16f * u;
+                f.armL.outward += 18f * u;
+                f.armR.outward += 18f * u;
+                f.armL.forward += 12f * u;
+                f.armR.forward += 12f * u;
+            }
         }
 
         private static Arm Blend(Arm a, Arm b, float t)

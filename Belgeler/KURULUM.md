@@ -84,7 +84,7 @@ File > Build Profiles > Scene List: `MainMenu` (0), `TestOdasi` (1).
 
 ## 7. Test listesi
 - MainMenu'den Play: Yeni Oyun > kararma > TestOdasi'nda Spawn noktasında doğma.
-- WASD ekranın yönüne göre hareket, Shift koşma, Boşluk kaçınma.
+- WASD ekranın yönüne göre hareket, Shift koşma, Boşluk zıplama (basılı tut = yüksek), Ctrl/C kaçınma. Koşarken ve inişte ayak altından toz kalkar.
 - Küpe yaklaş: "[E] İncele" çıkar, E ile diyalog; E/Boşluk/tık ile ilerler.
 - Sol tık / J: 3 vuruşluk kombo, düşman 100 canla ~6 vuruşta ölür.
 - Diyalogda `element_ates` açıldıysa Q: çevre patlaması, kamera sarsılır, HUD'da "Ateş".
@@ -97,7 +97,8 @@ File > Build Profiles > Scene List: `MainMenu` (0), `TestOdasi` (1).
 | Hareket | WASD / Oklar | Sol analog |
 | Koş | Sol Shift | RT |
 | Saldırı | Sol tık / J | X (Kare) |
-| Kaçınma | Boşluk | B (Daire) |
+| Zıpla | Boşluk | A (Çarpı; yakında etkileşilecek bir şey yoksa) |
+| Kaçınma | Sol Ctrl / C | B (Daire) |
 | Element gücü | Sağ tık / Q | Y (Üçgen) |
 | Element değiştir | Tab | RB |
 | Etkileşim | E | A (Çarpı) |

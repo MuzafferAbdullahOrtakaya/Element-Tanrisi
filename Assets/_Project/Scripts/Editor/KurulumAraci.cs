@@ -54,7 +54,7 @@ public static partial class KurulumAraci
     private class Kit
     {
         public readonly Dictionary<string, Material> lit = new Dictionary<string, Material>();
-        public Material flash, trail, fire, ring, blood, outerGround;
+        public Material flash, trail, fire, ring, blood, outerGround, dust;
         public GameObject hitVfx, fireNova, brazierFire;
         public VolumeProfile profile;
     }
@@ -136,6 +136,9 @@ public static partial class KurulumAraci
                 EditorUtility.DisplayProgressBar("Element Tanrısı", "Modeller içe aktarılıyor", 0.3f);
                 foreach (string model in CharacterModels) ConfigureModel(model, false, kit);
                 foreach (string model in PropModels) ConfigureModel(model, true, kit);
+                // Avlu da Bölüm 1'deki gerçek (MakeHuman, iskeletli) karakterleri kullanır.
+                ModelImporter ilk = AssetImporter.GetAtPath(KarakterAraci.Dir + "/Lykiay_Genc.fbx") as ModelImporter;
+                if (ilk == null || ilk.animationType != ModelImporterAnimationType.Legacy) KarakterAraci.Hazirla();
             }
 
             EditorUtility.DisplayProgressBar("Element Tanrısı", "Efektler", 0.6f);
@@ -237,6 +240,8 @@ public static partial class KurulumAraci
         kit.ring = ParticleMaterial("M_Parcacik_Halka", "T_Halka", new Color(2.2f, 2f, 1.8f, 1f), true, 0f);
         kit.trail = ParticleMaterial("M_KilicIzi", "T_Iz", new Color(2f, 1.9f, 1.7f, 1f), true, 0.1f);
         kit.blood = ParticleMaterial("M_Parcacik_Kan", "T_YumusakDaire", Color.white, false, 0.15f);
+        bool dumanDokusu = AssetDatabase.LoadAssetAtPath<Texture2D>(TexturesDir + "/T_Duman.png") != null;
+        kit.dust = ParticleMaterial("M_Parcacik_Toz", dumanDokusu ? "T_Duman" : "T_YumusakDaire", new Color(0.7f, 0.63f, 0.53f, 0.8f), false, 0.5f);
     }
 
     private static void AddLit(Kit kit, string name, Color color, float metallic, float smoothness, Color emission)
@@ -1183,28 +1188,8 @@ public static partial class KurulumAraci
     {
         GameObject anka = new GameObject("Anka");
         anka.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-        GameObject model = AddModel(anka, "Lykiay");
-        if (model != null)
-        {
-            foreach (string part in new[] { "Migfer", "Sorguc", "Pelerin", "Omuzluk", "Kilic", "Kabza", "Tozluk_R", "Tozluk_L" })
-            {
-                Transform t = FindDeep(model.transform, part);
-                if (t != null) t.gameObject.SetActive(false);
-            }
-            Material dress;
-            if (kit.lit.TryGetValue("M_Kirmizi", out dress))
-            {
-                foreach (string part in new[] { "Govde", "Etek" })
-                {
-                    Transform t = FindDeep(model.transform, part);
-                    MeshRenderer r = t != null ? t.GetComponent<MeshRenderer>() : null;
-                    if (r != null) r.sharedMaterial = dress;
-                }
-            }
-            model.transform.localScale = Vector3.one * 0.94f;
-            ProceduralHumanoid humanoid = anka.AddComponent<ProceduralHumanoid>();
-            SetRef(humanoid, "modelRoot", model.transform);
-        }
+        InsanAnimator anim = KarakterAraci.ModelEkle(anka, "Anka", true);
+        SetBool(anim, "silahli", false);
 
         CapsuleCollider capsule = anka.AddComponent<CapsuleCollider>();
         capsule.center = new Vector3(0f, 0.9f, 0f);
@@ -1261,18 +1246,15 @@ public static partial class KurulumAraci
 
         player.AddComponent<PlayerDeathHandler>();
 
-        GameObject model = AddModel(player, "Lykiay");
+        // Gerçek iskeletli model (MakeHuman tabanlı Lykiay); kemikleri InsanAnimator sürer.
+        InsanAnimator anim = KarakterAraci.ModelEkle(player, "Lykiay_Genc", false);
+        KilicTak(player, anim, kit.trail, true);
+        SetBool(anim, "silahli", true);
+        TozEkle(player, kit.dust);
+
         HitFlash flash = player.AddComponent<HitFlash>();
         SetRef(flash, "flashMaterial", kit.flash);
-
-        ProceduralHumanoid humanoid = player.AddComponent<ProceduralHumanoid>();
-        if (model != null)
-        {
-            SetRef(humanoid, "modelRoot", model.transform);
-            TrailRenderer trail = AddSwordTrail(model, kit.trail, new Color(1f, 0.6f, 0.25f), 0.32f);
-            SetRef(humanoid, "swordTrail", trail);
-        }
-        SetBool(humanoid, "sinkAfterDeath", false);
+        RenderersBagla(flash, player);
         return player;
     }
 
@@ -1294,19 +1276,17 @@ public static partial class KurulumAraci
         SetFloat(health, "invulnerableAfterHit", 0.15f);
         enemy.AddComponent<SimpleEnemy>();
 
-        GameObject model = AddModel(enemy, "Eskiya");
+        // Eşkıyalar: sokak çetesi ve halktan erkek modelleri sırayla (gerçek iskeletli modeller).
+        string[] modeller = { "Cete_1", "Cete_2", "Halk_Erkek", "Alexander" };
+        int toplam = 0;
+        foreach (char ch in name) toplam += ch;
+        string modelAdi = modeller[toplam % modeller.Length];
+        InsanAnimator anim = KarakterAraci.ModelEkle(enemy, modelAdi, false);
+        SetBool(anim, "silahli", false);
+
         HitFlash flash = enemy.AddComponent<HitFlash>();
         SetRef(flash, "flashMaterial", kit.flash);
-
-        ProceduralHumanoid humanoid = enemy.AddComponent<ProceduralHumanoid>();
-        if (model != null)
-        {
-            SetRef(humanoid, "modelRoot", model.transform);
-            TrailRenderer trail = AddSwordTrail(model, kit.trail, new Color(1f, 0.25f, 0.1f), 0.26f);
-            SetRef(humanoid, "swordTrail", trail);
-        }
-        SetFloat(humanoid, "walkSpeed", 2.8f);
-        SetBool(humanoid, "sinkAfterDeath", true);
+        RenderersBagla(flash, enemy);
     }
 
     private static GameObject AddModel(GameObject character, string modelName)
