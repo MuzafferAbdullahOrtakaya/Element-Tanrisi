@@ -1,0 +1,18 @@
+Element Tanrisi - ucretsiz antik/Yunan temali model paketi (20.12.2026)
+
+1) PolyHaven_CC0  (Poly Haven, CC0 - atif gerekmez)
+   Kaynak: https://polyhaven.com/models  | 1K doku, glTF
+   marble_bust_01 (mermer büst), ceramic_vase_01-04 + antique_ceramic_vase_01 (seramik vazo/testi),
+   brass_vase_01-02, planter_pot_clay, metal_jug, wooden_barrels_01, wine_barrel_01,
+   wooden_crate_01-02, treasure_chest, horse_statue_01, bull_head
+   NOT: Unity'de .gltf icin glTFast paketi (com.unity.cloud.gltfast) gerekir; yoksa Blender'da FBX'e cevirin.
+
+2) 3TD_FantasyRuins_CC0  (OpenGameArt "3TD Fantasy Ruins Pack", CC0)
+   Kaynak: https://opengameart.org/content/3td-fantasy-ruins-pack
+   Tapinak harabesi, Roma tipi sutun, kemer, duvar parcalari, temel, korkuluk. DAE (Collada) - Unity dogrudan alir.
+
+3) OpenGameArt_AncientColumn  (OpenGameArt "ancient column", CC0 / CC-BY secenegi sayfada)
+   Kaynak: https://opengameart.org/content/ancient-column  | .blend dosyasi
+   Lisansi kullanmadan once sayfadan tekrar kontrol edin.
+
+Hepsini kullanmadan once kaynak sayfadaki lisansi kendiniz de dogrulayin.
