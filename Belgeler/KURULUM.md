@@ -116,5 +116,5 @@ File > Build Profiles > Scene List: `MainMenu` (0), `TestOdasi` (1).
 - **Halit:** Bölüm 1 diyaloglarını DialogueData olarak yazmak; HUD/menü görsel tasarımı.
 - **Hasan:** Sparta/ev gri kutu ortam kiti (Blender), yanan ev sahnesi.
 - **Yusuf:** Lykiay karakter modeli + rig; Idle/Run/Attack×3/Dodge animasyonları (Animator parametreleri: Attack, Combo; yürüme için Speed bağlantısı sonra eklenecek).
-- **Abdullah:** TestOdasi'nı kurup RTX 2050'de test etmek, hataları listelemek.
+- **Abdullah:** Test ve kalite (kurulumu ve test listesini denemek, hata raporu yazmak) + Muzaffer ile aynı iş (kod + Claude: düşman NavMesh, vuruş zamanlaması). Ayrıntı: [ABDULLAH_GOREVLER.md](ABDULLAH_GOREVLER.md).
 - **Mehmet:** kılıç vuruş/adım sesleri, Bölüm 1 seslendirme denemesi (DialogueData > Voice).
